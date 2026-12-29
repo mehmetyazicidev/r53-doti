@@ -67,7 +67,7 @@ CIQ_DEV_KEY="/path/to/your-private-developer-key.der" \
 
 ## Adım 3 — Mac’e `R53 Doti.app` Kurulumu
 
-1. [GitHub Releases](https://github.com/mehmetyazicidev/r53-doti/releases/tag/v1.0.1-build47) sayfasından **yalnız** `R53-Doti-macOS-v1.0.1-build47-notarized.zip` dosyasını indirip açın.
+1. [GitHub Releases](https://github.com/mehmetyazicidev/r53-doti/releases/tag/v1.0.1-build48) sayfasından **yalnız** `R53-Doti-macOS-v1.0.1-build48-notarized.zip` dosyasını indirip açın.
 2. `R53 Doti.app` uygulamasını **`/Applications`** klasörüne taşıyın.
 3. Uygulamayı açın ve sorulursa **Yerel Ağ** iznini onaylayın.
 
