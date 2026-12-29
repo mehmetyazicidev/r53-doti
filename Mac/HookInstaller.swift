@@ -85,7 +85,7 @@ enum HookInstaller {
         let bundledAgyHash = sha256(of: bundled.appendingPathComponent("r53-doti-agy-hook"))
         let installedAgyHash = sha256(of: installedAgyHook)
         let agyConfig = (try? String(contentsOf: agyHooksURL, encoding: .utf8)) ?? ""
-        let agyPathOK = agyConfig.contains(installedAgyHook.path)
+        let agyPathOK = agyConfig.contains(installedAgyHook.path) || agyConfig.contains(installedAgyHook.path.replacingOccurrences(of: "/", with: "\\/"))
         if agyPathOK && bundledAgyHash != nil && bundledAgyHash == installedAgyHash {
             state.agyConnected = true
             state.agyDetail = "Bağlı · güncel sürüm kurulu"
@@ -171,7 +171,7 @@ enum HookInstaller {
                 ]
             ]
         ]
-        let out = try JSONSerialization.data(withJSONObject: root, options: [.prettyPrinted, .sortedKeys])
+        let out = try JSONSerialization.data(withJSONObject: root, options: [.prettyPrinted, .sortedKeys, .withoutEscapingSlashes])
         try out.write(to: agyHooksURL, options: .atomic)
         return "Antigravity bağlandı. Yeni bir sohbet açtığında etkin olur."
     }
