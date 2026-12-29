@@ -1,0 +1,40 @@
+# Build & archive outputs
+Build/
+build/
+bin/
+DerivedData/
+*.app
+*.dSYM
+*.xcarchive
+*.ipa
+*.zip
+*.prg
+*.PRG
+*.iq
+*.debug.xml
+Pin.swift
+
+# Signing keys & provisioning (NEVER commit)
+*.der
+*.pem
+*.key
+*.p12
+*.cer
+*.mobileprovision
+*.provisionprofile
+.env*
+
+# External Garmin Connect IQ SDK binaries (not redistributable)
+iOS/Vendor/
+*.xcframework
+
+# Logs, backups & local OS artifacts
+*.log
+*.tar.gz
+.DS_Store
+__pycache__/
+*.pyc
+*.swp
+*.swo
+.vscode/
+.idea/

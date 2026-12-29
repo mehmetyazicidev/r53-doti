@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<key>CFBundleIdentifier</key>
+	<string>com.r53ajans.r53watch.match.mac</string>
+	<key>CFBundleName</key>
+	<string>R53 Doti</string>
+	<key>CFBundleDisplayName</key>
+	<string>R53 Doti</string>
+	<key>CFBundleExecutable</key>
+	<string>R53Doti</string>
+	<key>CFBundleIconFile</key>
+	<string>AppIcon</string>
+	<key>CFBundlePackageType</key>
+	<string>APPL</string>
+	<key>CFBundleShortVersionString</key>
+	<string>1.0.1</string>
+	<key>CFBundleVersion</key>
+	<string>44</string>
+	<key>LSApplicationCategoryType</key>
+	<string>public.app-category.developer-tools</string>
+	<key>LSMinimumSystemVersion</key>
+	<string>14.0</string>
+	<key>NSHumanReadableCopyright</key>
+	<string>Copyright © 2026 Mehmet Yazıcı. MIT License.</string>
+	<key>NSLocalNetworkUsageDescription</key>
+	<string>Eşleştirilmiş iPhone üzerinden Garmin saatiyle güvenli yerel bağlantı kurmak için kullanılır.</string>
+	<key>NSBonjourServices</key>
+	<array>
+		<string>_r53codex._tcp</string>
+	</array>
+</dict>
+</plist>

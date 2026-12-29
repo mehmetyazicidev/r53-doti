@@ -1,0 +1,6 @@
+{
+  "name": "r53-esle",
+  "version": "1.0.0-beta.9",
+  "description": "Codex projelerindeki 26 sabit salt okunur komut için tek seferlik Garmin onayı. Diğer izinler Codex’te kalır.",
+  "hooks": "./hooks/hooks.json"
+}
