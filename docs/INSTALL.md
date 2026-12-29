@@ -20,29 +20,26 @@ Başlamadan önce aşağıdakilerin hazır olduğundan emin olun:
 
 ## Adım 1 — Garmin Saate `R53 Doti` Kurulumu
 
-1. Saatinizde **R53 Doti** uygulamasını kurun:
-   - **Mağaza sürümü (yayında · `v1.0.8`):** [Garmin Connect IQ Store — R53 Doti](https://apps.garmin.com/apps/5fa8ad06-7915-4eaa-b8bb-59acaabf579c) üzerinden yükleyin.
-   - **Kaynaktan derleme:**
-     ```bash
-     CIQ_SDK_BIN="/path/to/connectiq-sdk/bin" \
-     CIQ_DEV_KEY="/path/to/your-private-developer-key.der" \
-     ./release-watch.sh
-     ```
-     Üretilen `Build/ReleaseWatch/R53DOTI.PRG` dosyasını saatin `GARMIN/APPS/` klasörüne kopyalayın.
+1. Saatinizde **R53 Doti** uygulamasını [Garmin Connect IQ Store — R53 Doti](https://apps.garmin.com/apps/5fa8ad06-7915-4eaa-b8bb-59acaabf579c) (`v1.0.8` yayında, `v1.0.9` incelemede) üzerinden yükleyin.
 2. Saatte **R53 Doti** uygulamasını bir kez açın ve ekranda sürüm bilgisini gördüğünüzden emin olun.
 3. Ardından normal saat kadranına dönebilirsiniz (arka plan bildirimleri çalışmaya devam eder).
+
+<details>
+<summary>Geliştiriciler için: Kaynaktan derleme</summary>
+
+```bash
+CIQ_SDK_BIN="/path/to/connectiq-sdk/bin" \
+CIQ_DEV_KEY="/path/to/your-private-developer-key.der" \
+./release-watch.sh
+```
+Üretilen `Build/ReleaseWatch/R53DOTI.PRG` dosyasını saatin `GARMIN/APPS/` klasörüne kopyalayın.
+</details>
 
 ---
 
 ## Adım 2 — iPhone’a `R53 Doti` Kurulumu ve İzinler
 
-1. iPhone’a `R53 Doti` uygulamasını kurun:
-   - **TestFlight sürümü (yayında · `v1.0.1` Build `34`):** [TestFlight davet bağlantısından](https://testflight.apple.com/join/ZkB2v2Yy) yükleyin.
-   - **Kaynaktan derleme:**
-     1. `ConnectIQ.xcframework` dosyasını `iOS/Vendor/ConnectIQ.xcframework` konumuna koyun ([setup-garmin-sdk.md](../scripts/setup-garmin-sdk.md)).
-     2. `iOS/R53Bridge.xcodeproj` dosyasını Xcode’da açın.
-     3. **Signing & Capabilities** sekmesinde kendi Apple Developer **Team** kimliğinizi seçin (gerekirse benzersiz bir Bundle Identifier verin).
-     4. iPhone’unuzu seçip **Run (⌘R)** veya **Product → Archive** ile yükleyin.
+1. iPhone’a `R53 Doti` uygulamasını [TestFlight davet bağlantısından](https://testflight.apple.com/join/ZkB2v2Yy) (`v1.0.1` Build `34`) yükleyin.
 2. Uygulamayı ilk kez açtığınızda aşağıdaki izinleri onaylayın:
 
 | İzin | Neden Gerekli? |
@@ -57,29 +54,40 @@ Başlamadan önce aşağıdakilerin hazır olduğundan emin olun:
    - `R53 Doti` uygulamasına döndüğünüzde ekranda saatinizin adını ve **`Tek onay · Saat hazır`** durumunu görmelisiniz.
 4. Ekranda **`Sesli bildirimleri aç`** düğmesi görünüyorsa dokunup izin verin (kısa uyarının iPhone’dan saate yansıtılması için).
 
+<details>
+<summary>Geliştiriciler için: Kaynaktan derleme (Xcode)</summary>
+
+1. `ConnectIQ.xcframework` dosyasını `iOS/Vendor/ConnectIQ.xcframework` konumuna koyun ([setup-garmin-sdk.md](../scripts/setup-garmin-sdk.md)).
+2. `iOS/R53Bridge.xcodeproj` dosyasını Xcode’da açın.
+3. **Signing & Capabilities** sekmesinde kendi Apple Developer **Team** kimliğinizi seçin (gerekirse benzersiz bir Bundle Identifier verin).
+4. iPhone’unuzu seçip **Run (⌘R)** veya **Product → Archive** ile yükleyin.
+</details>
+
 ---
 
 ## Adım 3 — Mac’e `R53 Doti.app` Kurulumu
 
-### Seçenek A — Hazır İmzalı / Notarized Sürüm (`v1.0.1` Build `47` — önerilen)
 1. [GitHub Releases](https://github.com/mehmetyazicidev/r53-doti/releases/tag/v1.0.1-build47) sayfasından **yalnız** `R53-Doti-macOS-v1.0.1-build47-notarized.zip` dosyasını indirip açın.
 2. `R53 Doti.app` uygulamasını **`/Applications`** klasörüne taşıyın.
 3. Uygulamayı açın ve sorulursa **Yerel Ağ** iznini onaylayın.
 
-> **Build 45 ile artık ayrı hook zip’i indirmeniz gerekmez.** Codex ve Antigravity kancaları aynı Developer ID imzasıyla uygulamanın içinde gelir.
+> **Build 45+ ile artık ayrı hook zip’i indirmeniz gerekmez.** Codex ve Antigravity kancaları aynı Developer ID imzasıyla uygulamanın içinde gelir.
 
-### Seçenek B — Kaynaktan Derleme
+<details>
+<summary>Geliştiriciler için: Kaynaktan derleme</summary>
+
 ```bash
 # Yerel doğrulama ve eklenti/kanca ikililerini üretme
 ./release-mac.sh
 ```
 Bu komut `Build/ReleaseMac/` altında şunları üretir:
-- `Build/ReleaseMac/R53 Doti.app` — macOS uygulaması (Hardened Runtime etkin)
+- `Build/ReleaseMac/R53 Doti.app` — macOS uygulaması (Hardened Runtime etkin, kancalar gömülü)
 - `Build/ReleaseMac/Catalog/` — Codex yerel eklenti kataloğu (`r53-local` / `r53-esle`)
 - `Build/ReleaseMac/Antigravity/r53-doti-agy-hook` — Antigravity `PreToolUse` kanca ikilisi
-- `Build/ReleaseMac/Pin.swift` — Üretilen `R53Doti` ikilisinin sabitlenmiş SHA-256 özeti (`macDigest`)
+- `Build/ReleaseMac/Pin.swift` — Yerel ad-hoc derlemede `macDigest`, Developer ID derlemede `macTeamID`
 
-> **Önemli:** `r53-notice` ve `r53-doti-agy-hook` ikilileri güvenlik gereği **tam olarak aynı derlemenin `R53Doti` SHA-256 özetine (`macDigest`)** bağlıdır. Mac uygulamasını her yeniden derlediğinizde `./release-mac.sh` ile eklenti ve kanca ikililerini de birlikte yenileyin.
+> **Önemli:** Yerel ad-hoc derlemelerde `r53-notice` ve `r53-doti-agy-hook` ikilileri `R53Doti` SHA-256 özetine (`macDigest`) bağlıdır; Developer ID imzalı sürümlerde `SecCodeCheckValidity` + `macTeamID` kullanılır.
+</details>
 
 ---
 
