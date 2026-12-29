@@ -20,7 +20,7 @@ Başlamadan önce aşağıdakilerin hazır olduğundan emin olun:
 
 ## Adım 1 — Garmin Saate `R53 Doti` Kurulumu
 
-1. Saatinizde **R53 Doti** uygulamasını [Garmin Connect IQ Store — R53 Doti](https://apps.garmin.com/apps/5fa8ad06-7915-4eaa-b8bb-59acaabf579c) (`v1.0.8` yayında, `v1.0.9` incelemede) üzerinden yükleyin.
+1. Saatinizde **R53 Doti** uygulamasını [Garmin Connect IQ Store — R53 Doti](https://apps.garmin.com/apps/5fa8ad06-7915-4eaa-b8bb-59acaabf579c) (`v1.0.9` yayında) üzerinden yükleyin.
 2. Saatte **R53 Doti** uygulamasını bir kez açın ve ekranda sürüm bilgisini gördüğünüzden emin olun.
 3. Ardından normal saat kadranına dönebilirsiniz (arka plan bildirimleri çalışmaya devam eder).
 
