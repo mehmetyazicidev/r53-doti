@@ -125,11 +125,20 @@ enum HookInstaller {
         )
         try text.write(to: codexConfigURL, atomically: true, encoding: .utf8)
 
-        // Clear stale Codex plugin cache so Codex refreshes cleanly.
+        // Replace Codex plugin cache with the exact bundled version so Codex never shows an empty list.
         if fm.fileExists(atPath: codexCacheRoot.path) {
             try? fm.removeItem(at: codexCacheRoot)
         }
-        return "Codex bağlandı. Codex’te bir kez kanca güveni verip kullanabilirsin."
+        let pluginJSON = srcCatalog.appendingPathComponent("plugins/r53-esle/.codex-plugin/plugin.json")
+        if let data = try? Data(contentsOf: pluginJSON),
+           let obj = try? JSONSerialization.jsonObject(with: data) as? [String: Any],
+           let version = obj["version"] as? String, !version.isEmpty {
+            let cacheDst = codexCacheRoot.appendingPathComponent(version, isDirectory: true)
+            try fm.createDirectory(at: codexCacheRoot, withIntermediateDirectories: true)
+            try fm.copyItem(at: srcCatalog.appendingPathComponent("plugins/r53-esle", isDirectory: true), to: cacheDst)
+            try makeExecutable(cacheDst.appendingPathComponent("hooks/r53-notice"))
+        }
+        return "Codex bağlandı. Codex’te gerekirse kancaya bir kez güven verip kullanabilirsin."
     }
 
     static func installAntigravity() throws -> String {
