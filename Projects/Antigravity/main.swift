@@ -136,8 +136,8 @@ func run() {
     let url = URL(fileURLWithPath: path, isDirectory: true).standardizedFileURL
     guard url.path == path, let root = try? Project(url) else { return }
     let suffix = SHA256.hash(data: Data(path.utf8)).prefix(4).map { String(format: "%02X", $0) }.joined()
-    let name = NoticeText.compact(NoticeText.display(url.lastPathComponent), bytes: 48, chars: 17)
-    let label = (name.isEmpty ? "Proje" : name) + " · " + suffix
+    let name = NoticeText.compact(NoticeText.display(url.lastPathComponent), bytes: 42, chars: 14)
+    let label = "AG-" + (name.isEmpty ? "Proje" : name) + " · " + suffix
     guard let text = NoticeText.single(project: label, input: ["command": command]),
           let packet = noticePacket(event, raw: data, text: text) else { return }
     switch publish(packet) {

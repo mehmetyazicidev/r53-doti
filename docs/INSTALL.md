@@ -61,8 +61,8 @@ Başlamadan önce aşağıdakilerin hazır olduğundan emin olun:
 
 ## Adım 3 — Mac’e `R53 Doti.app` Kurulumu
 
-### Seçenek A — Hazır İmzalı / Notarized Sürüm (`v1.0.1` Build `46` — önerilen)
-1. [GitHub Releases](https://github.com/mehmetyazicidev/r53-doti/releases/tag/v1.0.1-build46) sayfasından **yalnız** `R53-Doti-macOS-v1.0.1-build46-notarized.zip` dosyasını indirip açın.
+### Seçenek A — Hazır İmzalı / Notarized Sürüm (`v1.0.1` Build `47` — önerilen)
+1. [GitHub Releases](https://github.com/mehmetyazicidev/r53-doti/releases/tag/v1.0.1-build47) sayfasından **yalnız** `R53-Doti-macOS-v1.0.1-build47-notarized.zip` dosyasını indirip açın.
 2. `R53 Doti.app` uygulamasını **`/Applications`** klasörüne taşıyın.
 3. Uygulamayı açın ve sorulursa **Yerel Ağ** iznini onaylayın.
 

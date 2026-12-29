@@ -108,8 +108,8 @@ func run(){
     guard url.path==path,let root=try? Project(url) else{return}
     // Distinguish identically named folders without sending their paths.
     let suffix=SHA256.hash(data:Data(path.utf8)).prefix(4).map{String(format:"%02X",$0)}.joined()
-    let name=NoticeText.compact(NoticeText.display(url.lastPathComponent),bytes:48,chars:17)
-    let label=(name.isEmpty ? "Proje":name)+" · "+suffix
+    let name=NoticeText.compact(NoticeText.display(url.lastPathComponent),bytes:42,chars:14)
+    let label="CX-"+(name.isEmpty ? "Proje":name)+" · "+suffix
     guard let text=NoticeText.single(project:label,input:input),
           let packet=notice(event,raw:data,text:text) else{return}
     let choice=try? publish(packet)
