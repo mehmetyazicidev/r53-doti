@@ -21,7 +21,7 @@ Başlamadan önce aşağıdakilerin hazır olduğundan emin olun:
 ## Adım 1 — Garmin Saate `R53 Doti` Kurulumu
 
 1. Saatinizde **R53 Doti** uygulamasını kurun:
-   - **Mağaza sürümü (yayınlandığında):** Connect IQ Store’dan `R53 Doti` aratıp yükleyin.
+   - **Mağaza sürümü (yayında · `v1.0.8`):** [Garmin Connect IQ Store — R53 Doti](https://apps.garmin.com/apps/5fa8ad06-7915-4eaa-b8bb-59acaabf579c) üzerinden yükleyin.
    - **Kaynaktan derleme:**
      ```bash
      CIQ_SDK_BIN="/path/to/connectiq-sdk/bin" \
@@ -37,7 +37,7 @@ Başlamadan önce aşağıdakilerin hazır olduğundan emin olun:
 ## Adım 2 — iPhone’a `R53 Doti` Kurulumu ve İzinler
 
 1. iPhone’a `R53 Doti` uygulamasını kurun:
-   - **TestFlight / App Store sürümü:** Davet bağlantısından veya App Store’dan yükleyin.
+   - **TestFlight sürümü (yayında · `v1.0.1` Build `34`):** [TestFlight davet bağlantısından](https://testflight.apple.com/join/ZkB2v2Yy) yükleyin.
    - **Kaynaktan derleme:**
      1. `ConnectIQ.xcframework` dosyasını `iOS/Vendor/ConnectIQ.xcframework` konumuna koyun ([setup-garmin-sdk.md](../scripts/setup-garmin-sdk.md)).
      2. `iOS/R53Bridge.xcodeproj` dosyasını Xcode’da açın.
@@ -52,18 +52,21 @@ Başlamadan önce aşağıdakilerin hazır olduğundan emin olun:
 | **Kamera** | Yalnızca ilk eşleştirme sırasında Mac ekranındaki QR kodunu okumak için. |
 | **Bildirimler** | Saat yanıtı gerektiren istek geldiğinde titreşim/ses uyarısı vermek için. |
 
-3. iPhone uygulamasında **Garmin saat seç** düğmesine dokunun.
+3. iPhone uygulamasında **`Garmin saatini seç`** düğmesine dokunun.
    - Garmin Connect açılır → **yalnız kendi saatinizi** seçip onaylayın.
-   - `R53 Doti` uygulamasına döndüğünüzde ekranda saatinizin adını ve **`Saat hazır`** durumunu görmelisiniz.
+   - `R53 Doti` uygulamasına döndüğünüzde ekranda saatinizin adını ve **`Tek onay · Saat hazır`** durumunu görmelisiniz.
+4. Ekranda **`Sesli bildirimleri aç`** düğmesi görünüyorsa dokunup izin verin (kısa uyarının iPhone’dan saate yansıtılması için).
 
 ---
 
 ## Adım 3 — Mac’e `R53 Doti.app` Kurulumu
 
-### Seçenek A — Hazır İmzalı / Notarized Sürüm
-1. `R53-Doti-macOS.zip` dosyasını indirip açın.
+### Seçenek A — Hazır İmzalı / Notarized Sürüm (`v1.0.1` Build `44`)
+1. [GitHub Releases](https://github.com/mehmetyazicidev/r53-doti/releases/tag/v1.0.1) sayfasından `R53-Doti-macOS-v1.0.1-build44-notarized.zip` dosyasını indirip açın.
 2. `R53 Doti.app` uygulamasını **`/Applications`** klasörüne taşıyın.
 3. Uygulamayı açın ve sorulursa **Yerel Ağ** iznini onaylayın.
+
+> **Bilinen küçük metin notu (`Build 44`):** iPhone bağlantısı henüz kurulmamışken Mac penceresinde eski bir sabit metin (`Proje bildirimleri için iPhone 30 ve saat 1.0.5 gerekli`) görünebilir. Saat `v1.0.8` ve iPhone `v1.0.1 (34)` doğrudur; QR eşleştirmesi tamamlanınca bu satır **`Saat ve iPhone tek onaya hazır`** olarak güncellenir.
 
 ### Seçenek B — Kaynaktan Derleme
 ```bash
@@ -83,8 +86,9 @@ Bu komut `Build/ReleaseMac/` altında şunları üretir:
 ## Adım 4 — Mac ↔ iPhone İlk Eşleştirme (QR)
 
 1. Mac’te **R53 Doti** uygulamasını açın.
-   - Henüz eşleştirme yoksa ekranda bir **QR kodu** gösterilir.
-2. iPhone’da **R53 Doti** uygulamasını açın → **Mac ile eşleştir (QR)** düğmesine dokunun.
+   - Henüz eşleştirme yoksa ekranda **QR kodu** görünür (5 dakika geçerlidir).
+   - **Daha önce eski bir sürümle eşleştiyseniz** QR otomatik çıkmaz: Mac’te **`Eşleşmeyi unut` → `iPhone eşleşmesini sil`** seçin; iPhone’da da **`Eşleşmeyi unut` → `Mac eşleşmesini sil`** seçin.
+2. iPhone’da **R53 Doti** uygulamasını açın → **`Mac’teki QR kodunu tara`** düğmesine dokunun.
 3. Mac ekranındaki QR kodunu okutun.
    - Eşleştirme anahtarı (`TLS 1.2 PSK`) yalnızca her iki cihazın **Anahtar Zincirinde** yerel olarak saklanır; iCloud’a senkronize edilmez.
 4. Başarılı bağlantıda Mac ekranında şu üç durumu görmelisiniz:
@@ -100,21 +104,44 @@ Bu komut `Build/ReleaseMac/` altında şunları üretir:
 
 Kullandığınız araca göre **Codex**, **Antigravity** veya her ikisini birden bağlayabilirsiniz.
 
+> **Önemli (`Build 44` Release zip’leri hakkında):**
+> - **GitHub Releases’ten indiriyorsanız** aynı sürümün `R53-Doti-Hooks-v1.0.1-build44-codex.zip` ve `R53-Doti-Hooks-v1.0.1-build44-antigravity.zip` dosyalarını indirin.
+> - **Klasör oluşturun:** Sıfır kurulumda `~/.local/share/r53-doti/` klasörü yoktur; önce oluşturun:
+>   ```bash
+>   mkdir -p ~/.local/share/r53-doti/Catalog
+>   ```
+> - **Safari uyarısı:** Safari zip dosyalarını otomatik açtığında `Build 44` Codex zip’indeki gizli `.agents/plugins/marketplace.json` dosyası kaybolabilir. Zip’i `curl`/Terminal ile `unzip` kullanarak açmanız önerilir:
+>   ```bash
+>   unzip -o ~/Downloads/R53-Doti-Hooks-v1.0.1-build44-antigravity.zip -d ~/.local/share/r53-doti
+>   unzip -o ~/Downloads/R53-Doti-Hooks-v1.0.1-build44-codex.zip -d ~/.local/share/r53-doti/Catalog
+>   ```
+> - **Karantina ve çalıştırma izni:** Tarayıcıdan indirilen `Build 44` kanca ikilileri `adhoc` imzalıdır ve `com.apple.quarantine` etiketi taşıyabilir. Çalıştırma izni verip karantinayı kaldırın:
+>   ```bash
+>   chmod +x ~/.local/share/r53-doti/r53-doti-agy-hook ~/.local/share/r53-doti/Catalog/plugins/r53-esle/hooks/r53-notice
+>   xattr -d com.apple.quarantine ~/.local/share/r53-doti/r53-doti-agy-hook ~/.local/share/r53-doti/Catalog/plugins/r53-esle/hooks/r53-notice
+>   ```
+
 ### A. Codex Eklentisi (`PermissionRequest`)
-1. `Build/ReleaseMac/Catalog` klasörünü kalıcı bir konuma koyun (ör. `~/.local/share/r53-doti/Catalog`).
-2. Codex yerel eklenti kataloğuna bu yolu `r53-local` adıyla ekleyin ve `r53-esle@r53-local` eklentisini etkinleştirin.
+1. `Catalog` klasörünün `~/.local/share/r53-doti/Catalog` altında olduğunu (içinde `.agents/plugins/marketplace.json` ve `plugins/r53-esle/` bulunduğunu) doğrulayın.
+2. `~/.codex/config.toml` dosyanıza şu blokları ekleyin (veya mevcut `r53-local` satırını güncelleyin):
+   ```toml
+   [marketplaces.r53-local]
+   source_type = "local"
+   source = "/Users/KULLANICI_ADINIZ/.local/share/r53-doti/Catalog"
+
+   [plugins."r53-esle@r53-local"]
+   enabled = true
+   ```
 3. Codex ilk kullanımda kanca güvenini sorduğunda **`r53-esle` eklentisine güven verin**.
-4. **Çakışma kontrolü:** Projenizin kendi `.codex/hooks.json` dosyasında aynı kanca tanımlıysa eski kopyayı kaldırın; aksi halde çakışma uyarısı alabilirsiniz.
+4. **Aynı sürüm önbellek notu:** Daha önce aynı `plugin.json` sürümü (`1.0.0-beta.9`) yüklendiyse `~/.codex/plugins/cache/r53-local/r53-esle/1.0.0-beta.9/` eski ikiliyi tutabilir; güncellemeden sonra bu klasörü silip yeniden yükletin.
+5. **Çakışma kontrolü:** Projenizin kendi `.codex/hooks.json` dosyasında aynı kanca tanımlıysa eski kopyayı kaldırın; aksi halde çakışma uyarısı alabilirsiniz.
 
 ### B. Antigravity `PreToolUse` Kancası
-1. `Build/ReleaseMac/Antigravity/r53-doti-agy-hook` dosyasını kalıcı bir konuma kopyalayın (ör. `~/.local/share/r53-doti/r53-doti-agy-hook`) ve çalıştırılabilir olduğunu doğrulayın:
-   ```bash
-   chmod +x ~/.local/share/r53-doti/r53-doti-agy-hook
-   ```
-2. `~/.gemini/config/hooks.json` dosyanıza aşağıdaki `PreToolUse` tanımını ekleyin (dosyada başka kancalarınız varsa mevcut listeye ekleyin):
+1. `~/.local/share/r53-doti/r53-doti-agy-hook` dosyasının çalıştırılabilir olduğunu ve karantinasının kaldırıldığını doğrulayın.
+2. `~/.gemini/config/hooks.json` dosyanıza aşağıdaki `r53-doti` grubunu ekleyin (dosyada başka kancalarınız varsa mevcut nesneye yeni anahtar olarak ekleyin):
    ```json
    {
-     "hooks": {
+     "r53-doti": {
        "PreToolUse": [
          {
            "matcher": "run_command",
@@ -122,7 +149,7 @@ Kullandığınız araca göre **Codex**, **Antigravity** veya her ikisini birden
              {
                "type": "command",
                "command": "/Users/KULLANICI_ADINIZ/.local/share/r53-doti/r53-doti-agy-hook",
-               "timeout": 35
+               "timeout": 30
              }
            ]
          }
@@ -142,6 +169,7 @@ Kurulumu doğrulamak için iki küçük test yapın:
 
 1. **Test 1 — Tek seferlik onay:**
    - Yeni bir Codex veya Antigravity oturumunda izin gerektiren zararsız bir komut çalıştırın (ör. `/usr/bin/sw_vers` veya `git status --short`).
+   - **Not (Codex):** `PermissionRequest` kancası yalnız Codex sizden gerçekten izin istediğinde tetiklenir. Komut sandbox içinde veya otomatik incelemeyle izin sormadan doğrudan çalışırsa saate düşmez (bu bir kanca hatası değildir).
    - Saatinize bildirim düşmeli; bildirimde proje adı, kısa istek kodu ve komutun tam hali görünür.
    - Saatte **`Onayla`** seçin.
    - Komut **yalnız bir kez** çalışıp sonucunu sohbette göstermelidir.

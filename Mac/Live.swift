@@ -150,7 +150,7 @@ struct LiveView:View {
                     Divider()
                     Text("Codex sohbetleri").font(.headline)
                     Text("Tüm Codex projeleri").font(.headline)
-                    Text("/bin/pwd · /bin/ls · /usr/bin/uname -m · /usr/bin/sw_vers").font(.caption).textSelection(.enabled)
+                    Text("26 sabit salt okunur komut").font(.caption).textSelection(.enabled)
                     Text("Yalnız listedeki tam komutlar izin gerektirdiğinde saate gelir.").font(.callout)
 
                     Divider()
@@ -161,7 +161,7 @@ struct LiveView:View {
             ScrollView{
                 VStack(alignment:.leading,spacing:16){
                     Text("Proje izinleri").font(.title.bold())
-                    Label(m.projectReady ? "Saat ve iPhone tek onaya hazır" : "Proje bildirimleri için iPhone 30 ve saat 1.0.5 gerekli",systemImage:"iphone")
+                    Label(m.projectReady ? "Saat ve iPhone tek onaya hazır" : "iPhone ve güncel R53 Doti saat uygulaması bekleniyor",systemImage:"iphone")
                     Text(m.projectStatus).font(.headline).textSelection(.enabled)
                     Text("Etkin eklenti 25 saniye bekler. Saat onayı yalnız gösterilen komuta bir kez izin verir. Diğer istekleri Codex inceler. Ret veya yanıtsızlık isteği engeller.").font(.callout).foregroundStyle(.secondary)
                     if !m.recent.isEmpty {

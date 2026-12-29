@@ -59,7 +59,16 @@ cp Projects/Plugin/hooks/hooks.json "$dst/hooks/"
 cp Projects/Plugin/.codex-plugin/plugin.json "$dst/.codex-plugin/"
 cp Projects/marketplace.json "$out/Catalog/.agents/plugins/"
 
-ditto -c -k --keepParent "$app" "$zip"
+if [ -n "$identity" ]; then
+  codesign --force --options runtime --timestamp --sign "$identity" "$dst/hooks/r53-notice"
+  codesign --force --options runtime --timestamp --sign "$identity" "$out/Antigravity/r53-doti-agy-hook"
+fi
+
+# Package with --keepParent and without AppleDouble/resource forks so Safari
+# auto-extract keeps Catalog/.agents/plugins/marketplace.json intact.
+COPYFILE_DISABLE=1 ditto -c -k --norsrc --noextattr --keepParent "$app" "$zip"
+COPYFILE_DISABLE=1 ditto -c -k --norsrc --noextattr --keepParent "$out/Catalog" "$out/R53-Doti-Hooks-codex.zip"
+COPYFILE_DISABLE=1 ditto -c -k --norsrc --noextattr --keepParent "$out/Antigravity" "$out/R53-Doti-Hooks-antigravity.zip"
 echo "RELEASE_MAC_STAGED: $zip"
 cat "$out/Pin.swift"
 
