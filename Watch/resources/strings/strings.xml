@@ -1,1 +1,14 @@
-<resources><string id="AppName">R53 Doti</string></resources>
+<resources>
+    <string id="AppName">R53 Doti</string>
+    <string id="ReadyTitle">Tek onay hazır</string>
+    <string id="ReadySubtitle">26 salt okunur komut</string>
+    <string id="StatusConnected">Bağlı</string>
+    <string id="ActionApprove">Onayla</string>
+    <string id="ActionDeny">Reddet</string>
+    <string id="ActionExit">Çık</string>
+    <string id="ActionRetry">Yenile</string>
+    <string id="ApprovedOnce">Bir kez onaylandı</string>
+    <string id="Denied">Reddedildi</string>
+    <string id="NoPermanentRule">Kalıcı izin oluşturulmadı</string>
+    <string id="ReplySent">Yanıt iletildi</string>
+</resources>

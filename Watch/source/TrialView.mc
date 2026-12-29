@@ -397,7 +397,7 @@ class TrialView extends WatchUi.View {
         label(dc,258,linkStatus,readyOk?0x57F2CD:0xA9BCFF);
         pill(dc,0,"Çık",0x1D2734,0xF3F6FF);
         pill(dc,1,"Yenile",0x57F2CD,0x0A2520);
-        label(dc,382,"DOTI · 1.0.8",0xA8B1C5);
+        label(dc,382,"DOTI · 1.0.9",0xA8B1C5);
     }
 }
 

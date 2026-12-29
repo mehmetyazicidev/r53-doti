@@ -95,6 +95,15 @@ module Projects {
         var name=split!=null && split>0 ? project.substring(0,split) : project;
         return shortLabel(name,17);
     }
+    function sourceTag(project) {
+        var name=projectName(project);
+        if (name.length()>=3 && name.substring(0,3).equals("AG-")) {return "AG · ";}
+        if (name.length()>=3 && name.substring(0,3).equals("CX-")) {return "CX · ";}
+        return "";
+    }
+    function displayTitle(d as Lang.Dictionary) {
+        return sourceTag(d["project"])+title(d["summary"]);
+    }
     function body(d as Lang.Dictionary) {
         var cmd=d["summary"];
         return projectName(d["project"])+" · İstek "+d["code"].substring(0,6)+"\n"+reason(cmd)+"\nKomut: "+cmd+"\nSalt okunur · bir kez";
@@ -147,7 +156,7 @@ module Projects {
             if (seen[keys[i]]<=now) {seen.remove(keys[i]);}
         }
         if (seen.hasKey(d["id"]) || seen.size()>=32) {return false;}
-        Notifications.showNotification(title(d["summary"]),projectName(d["project"])+" · Tek izin",{
+        Notifications.showNotification(displayTitle(d),projectName(d["project"])+" · Tek izin",{
             :body=>body(d),:dismissPrevious=>true,
             :data=>d,:actions=>[{:label=>"Reddet",:data=>21},{:label=>"Onayla",:data=>23}]
         });
@@ -227,5 +236,10 @@ function checkNoticeCopy(logger) {
         Test.assert(Projects.title(cmd).length()<=21);
         Test.assert(Projects.body(d).equals("Bisikletli Gezgin · İstek A12345\n"+Projects.reason(cmd)+"\nKomut: "+cmd+"\nSalt okunur · bir kez"));
     }
+    Test.assert(Projects.sourceTag("AG-R53Watch · 12345678").equals("AG · "));
+    Test.assert(Projects.sourceTag("CX-R53Watch · 12345678").equals("CX · "));
+    Test.assert(Projects.sourceTag("R53Watch · 12345678").equals(""));
+    Test.assert(Projects.displayTitle({"project"=>"AG-R53Watch · 12345678","summary"=>"/usr/bin/sw_vers"}).equals("AG · macOS sürümü"));
+    Test.assert(Projects.displayTitle({"project"=>"CX-R53Watch · 12345678","summary"=>"/usr/bin/uname -m"}).equals("CX · Mac işlemci türü"));
     return true;
 }
