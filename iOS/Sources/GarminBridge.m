@@ -1,8 +1,8 @@
 #import "GarminBridge.h"
 #import <ConnectIQ/ConnectIQ.h>
 static NSString * const Scheme = @"r53watch-match";
-static NSString * const AppID = @"ba59e037-8933-468a-89c3-4f834ecb5c58";
-static NSString * const StoreID = @"c2cac1b1-bcc7-40b6-b907-2cc70c3f24e5";
+static NSString * const AppID = @"b77f888b-2f8e-4178-9b0f-3e1f603d6902";
+static NSString * const StoreID = @"5fa8ad06-7915-4eaa-b8bb-59acaabf579c";
 @interface GarminBridge () <IQDeviceEventDelegate, IQAppMessageDelegate, IQUIOverrideDelegate>
 @property(nonatomic,strong) IQDevice *device;
 @property(nonatomic,strong) IQApp *app;

@@ -1,6 +1,6 @@
 <?xml version="1.0"?>
 <iq:manifest xmlns:iq="http://www.garmin.com/xml/connectiq" version="3">
-  <iq:application id="ba59e0378933468a89c34f834ecb5c58" type="watch-app" name="@Strings.AppName" entry="R53App" launcherIcon="@Drawables.LauncherIcon" minApiLevel="5.1.0">
+  <iq:application id="b77f888b2f8e41789b0f3e1f603d6902" type="watch-app" name="@Strings.AppName" entry="R53App" launcherIcon="@Drawables.LauncherIcon" minApiLevel="5.1.0">
     <iq:products><iq:product id="fenix847mm"/></iq:products>
     <iq:permissions><iq:uses-permission id="Communications"/><iq:uses-permission id="Background"/><iq:uses-permission id="Notifications"/></iq:permissions>
     <iq:languages><iq:language>tur</iq:language><iq:language>eng</iq:language></iq:languages>
