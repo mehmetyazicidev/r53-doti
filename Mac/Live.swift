@@ -26,6 +26,8 @@ import Combine
     @Published var projectReady=false
     @Published var recent=[String]()
     @Published var projectBusy=false
+    @Published var hooks=HookInstaller.status()
+    @Published var hookMessage=""
 
     private var conn:StdioConnection?
     private var core:DotiProtocol?
@@ -64,6 +66,17 @@ import Combine
     }
     func close(){bridge.close()}
     func forget(){bridge.forget()}
+    func refreshHooks(){hooks=HookInstaller.status()}
+    func installCodex(){
+        do {hookMessage=try HookInstaller.installCodex()}
+        catch {hookMessage=error.localizedDescription}
+        refreshHooks()
+    }
+    func installAntigravity(){
+        do {hookMessage=try HookInstaller.installAntigravity()}
+        catch {hookMessage=error.localizedDescription}
+        refreshHooks()
+    }
     func begin(){
         let body=task.trimmingCharacters(in:.whitespacesAndNewlines)
         guard !active,!bridge.busy,paired,armed,!body.isEmpty,body.utf8.count<=32768 else{return}
@@ -170,9 +183,33 @@ struct LiveView:View {
                         }
                     }
                     Text("Kendi Codex sohbetinde çalışmaya devam et. Buradan yeni görev başlatılmaz.").font(.callout)
+                    Divider()
+                    VStack(alignment:.leading,spacing:10){
+                        Text("Araç bağlantısı (Tek tık kurulum)").font(.headline)
+                        HStack(spacing:12){
+                            VStack(alignment:.leading,spacing:4){
+                                Label("Codex",systemImage:m.hooks.codexConnected ? "checkmark.circle.fill":"circle")
+                                    .foregroundStyle(m.hooks.codexConnected ? Color.teal:.primary)
+                                Text(m.hooks.codexDetail).font(.caption).foregroundStyle(.secondary)
+                                Button(m.hooks.codexConnected ? "Codex’i yenile":"Codex’e bağla"){m.installCodex()}
+                                    .disabled(!m.hooks.bundledAvailable)
+                            }.frame(maxWidth:.infinity,alignment:.leading)
+                            VStack(alignment:.leading,spacing:4){
+                                Label("Antigravity",systemImage:m.hooks.agyConnected ? "checkmark.circle.fill":"circle")
+                                    .foregroundStyle(m.hooks.agyConnected ? Color.teal:.primary)
+                                Text(m.hooks.agyDetail).font(.caption).foregroundStyle(.secondary)
+                                Button(m.hooks.agyConnected ? "Antigravity’yi yenile":"Antigravity’ye bağla"){m.installAntigravity()}
+                                    .disabled(!m.hooks.bundledAvailable)
+                            }.frame(maxWidth:.infinity,alignment:.leading)
+                        }
+                        if !m.hookMessage.isEmpty {
+                            Text(m.hookMessage).font(.caption).foregroundStyle(Color.teal).textSelection(.enabled)
+                        }
+                        Text("Ayar dosyaları değiştirilmeden önce otomatik yedeklenir. Kancalar bu uygulamayla aynı pakettedir.").font(.caption2).foregroundStyle(.secondary)
+                    }.padding(14).background(.quaternary.opacity(0.4),in:RoundedRectangle(cornerRadius:12))
                 }.padding(25).frame(maxWidth:.infinity,alignment:.leading)
             }.frame(minWidth:510)
-        }.frame(minHeight:590).onAppear{m.pair()}.onReceive(timer){_ in m.tick()}.onDisappear{m.finish("Kapalı");m.close()}
+        }.frame(minHeight:590).onAppear{m.refreshHooks();m.pair()}.onReceive(timer){_ in m.tick()}.onDisappear{m.finish("Kapalı");m.close()}
     }
 }
 @main struct Doti:App{

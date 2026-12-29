@@ -61,12 +61,12 @@ Başlamadan önce aşağıdakilerin hazır olduğundan emin olun:
 
 ## Adım 3 — Mac’e `R53 Doti.app` Kurulumu
 
-### Seçenek A — Hazır İmzalı / Notarized Sürüm (`v1.0.1` Build `44`)
-1. [GitHub Releases](https://github.com/mehmetyazicidev/r53-doti/releases/tag/v1.0.1) sayfasından `R53-Doti-macOS-v1.0.1-build44-notarized.zip` dosyasını indirip açın.
+### Seçenek A — Hazır İmzalı / Notarized Sürüm (`v1.0.1` Build `45` — önerilen)
+1. [GitHub Releases](https://github.com/mehmetyazicidev/r53-doti/releases/tag/v1.0.1-build45) sayfasından **yalnız** `R53-Doti-macOS-v1.0.1-build45-notarized.zip` dosyasını indirip açın.
 2. `R53 Doti.app` uygulamasını **`/Applications`** klasörüne taşıyın.
 3. Uygulamayı açın ve sorulursa **Yerel Ağ** iznini onaylayın.
 
-> **Bilinen küçük metin notu (`Build 44`):** iPhone bağlantısı henüz kurulmamışken Mac penceresinde eski bir sabit metin (`Proje bildirimleri için iPhone 30 ve saat 1.0.5 gerekli`) görünebilir. Saat `v1.0.8` ve iPhone `v1.0.1 (34)` doğrudur; QR eşleştirmesi tamamlanınca bu satır **`Saat ve iPhone tek onaya hazır`** olarak güncellenir.
+> **Build 45 ile artık ayrı hook zip’i indirmeniz gerekmez.** Codex ve Antigravity kancaları aynı Developer ID imzasıyla uygulamanın içinde gelir.
 
 ### Seçenek B — Kaynaktan Derleme
 ```bash
@@ -100,66 +100,51 @@ Bu komut `Build/ReleaseMac/` altında şunları üretir:
 
 ---
 
-## Adım 5 — Geliştirme Aracını Bağlama
+## Adım 5 — Geliştirme Aracını Bağlama (Tek Tık)
 
-Kullandığınız araca göre **Codex**, **Antigravity** veya her ikisini birden bağlayabilirsiniz.
+**`Build 45` ve sonrasında Terminal komutu gerekmez.**
 
-> **Önemli (`Build 44` Release zip’leri hakkında):**
-> - **GitHub Releases’ten indiriyorsanız** aynı sürümün `R53-Doti-Hooks-v1.0.1-build44-codex.zip` ve `R53-Doti-Hooks-v1.0.1-build44-antigravity.zip` dosyalarını indirin.
-> - **Klasör oluşturun:** Sıfır kurulumda `~/.local/share/r53-doti/` klasörü yoktur; önce oluşturun:
->   ```bash
->   mkdir -p ~/.local/share/r53-doti/Catalog
->   ```
-> - **Safari uyarısı:** Safari zip dosyalarını otomatik açtığında `Build 44` Codex zip’indeki gizli `.agents/plugins/marketplace.json` dosyası kaybolabilir. Zip’i `curl`/Terminal ile `unzip` kullanarak açmanız önerilir:
->   ```bash
->   unzip -o ~/Downloads/R53-Doti-Hooks-v1.0.1-build44-antigravity.zip -d ~/.local/share/r53-doti
->   unzip -o ~/Downloads/R53-Doti-Hooks-v1.0.1-build44-codex.zip -d ~/.local/share/r53-doti/Catalog
->   ```
-> - **Karantina ve çalıştırma izni:** Tarayıcıdan indirilen `Build 44` kanca ikilileri `adhoc` imzalıdır ve `com.apple.quarantine` etiketi taşıyabilir. Çalıştırma izni verip karantinayı kaldırın:
->   ```bash
->   chmod +x ~/.local/share/r53-doti/r53-doti-agy-hook ~/.local/share/r53-doti/Catalog/plugins/r53-esle/hooks/r53-notice
->   xattr -d com.apple.quarantine ~/.local/share/r53-doti/r53-doti-agy-hook ~/.local/share/r53-doti/Catalog/plugins/r53-esle/hooks/r53-notice
->   ```
-
-### A. Codex Eklentisi (`PermissionRequest`)
-1. `Catalog` klasörünün `~/.local/share/r53-doti/Catalog` altında olduğunu (içinde `.agents/plugins/marketplace.json` ve `plugins/r53-esle/` bulunduğunu) doğrulayın.
-2. `~/.codex/config.toml` dosyanıza şu blokları ekleyin (veya mevcut `r53-local` satırını güncelleyin):
-   ```toml
-   [marketplaces.r53-local]
-   source_type = "local"
-   source = "/Users/KULLANICI_ADINIZ/.local/share/r53-doti/Catalog"
-
-   [plugins."r53-esle@r53-local"]
-   enabled = true
-   ```
-3. Codex ilk kullanımda kanca güvenini sorduğunda **`r53-esle` eklentisine güven verin**.
-4. **Aynı sürüm önbellek notu:** Daha önce aynı `plugin.json` sürümü (`1.0.0-beta.9`) yüklendiyse `~/.codex/plugins/cache/r53-local/r53-esle/1.0.0-beta.9/` eski ikiliyi tutabilir; güncellemeden sonra bu klasörü silip yeniden yükletin.
-5. **Çakışma kontrolü:** Projenizin kendi `.codex/hooks.json` dosyasında aynı kanca tanımlıysa eski kopyayı kaldırın; aksi halde çakışma uyarısı alabilirsiniz.
-
-### B. Antigravity `PreToolUse` Kancası
-1. `~/.local/share/r53-doti/r53-doti-agy-hook` dosyasının çalıştırılabilir olduğunu ve karantinasının kaldırıldığını doğrulayın.
-2. `~/.gemini/config/hooks.json` dosyanıza aşağıdaki `r53-doti` grubunu ekleyin (dosyada başka kancalarınız varsa mevcut nesneye yeni anahtar olarak ekleyin):
-   ```json
-   {
-     "r53-doti": {
-       "PreToolUse": [
-         {
-           "matcher": "run_command",
-           "hooks": [
-             {
-               "type": "command",
-               "command": "/Users/KULLANICI_ADINIZ/.local/share/r53-doti/r53-doti-agy-hook",
-               "timeout": 30
-             }
-           ]
-         }
-       ]
-     }
-   }
-   ```
-3. Kancanın etkinleşmesi için **yeni bir Antigravity sohbeti** açın.
+1. Mac’te **R53 Doti** penceresindeki **`Araç bağlantısı (Tek tık kurulum)`** bölümüne gidin.
+2. Kullandığınız araca göre:
+   - **`Codex’e bağla`** düğmesine tıklayın → uygulama `~/.local/share/r53-doti/Catalog` kurulumunu, `~/.codex/config.toml` ayarını (yedek alarak) ve eski önbellek temizliğini otomatik yapar. Ardından Codex ilk çalıştırmada sorduğunda **`r53-esle`** eklentisine bir kez güven verin.
+   - **`Antigravity’ye bağla`** düğmesine tıklayın → uygulama `~/.local/share/r53-doti/r53-doti-agy-hook` kurulumunu ve `~/.gemini/config/hooks.json` ayarını (diğer kancaları koruyup yedek alarak) otomatik yapar. Etkinleşmesi için **yeni bir Antigravity sohbeti** açın.
 
 > **Güvenlik notu:** Antigravity kancası `BypassSandbox: true`, `IsDaemon: true` veya bilinmeyen anahtar içeren çağrıları **otomatik olarak normal Antigravity incelemesine bırakır**; saate göndermez.
+
+<details>
+<summary>İsteğe bağlı: Manuel kurulum (eski Build 44 veya kaynaktan derleme için)</summary>
+
+- `R53-Doti-Hooks-codex.zip` (`Catalog/` klasörü) ve `R53-Doti-Hooks-antigravity.zip` (`Antigravity/r53-doti-agy-hook`) paketlerini `~/.local/share/r53-doti/` altına çıkarın.
+- `~/.codex/config.toml`:
+  ```toml
+  [marketplaces.r53-local]
+  source_type = "local"
+  source = "/Users/KULLANICI_ADINIZ/.local/share/r53-doti/Catalog"
+
+  [plugins."r53-esle@r53-local"]
+  enabled = true
+  ```
+- `~/.gemini/config/hooks.json`:
+  ```json
+  {
+    "r53-doti": {
+      "PreToolUse": [
+        {
+          "matcher": "run_command",
+          "hooks": [
+            {
+              "type": "command",
+              "command": "/Users/KULLANICI_ADINIZ/.local/share/r53-doti/r53-doti-agy-hook",
+              "timeout": 30
+            }
+          ]
+        }
+      ]
+    }
+  }
+  ```
+- Tarayıcıdan indirilen eski `Build 44` ikilileri için gerekirse `chmod +x` ve `xattr -d com.apple.quarantine` çalıştırın.
+</details>
 
 ---
 

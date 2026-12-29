@@ -1,6 +1,26 @@
 import Foundation
 import Darwin
 import CryptoKit
+import Security
+
+func verifyPeer(_ pid: Int32, _ executable: URL) -> Bool {
+    guard executable.lastPathComponent == "R53Doti" else { return false }
+    if !macDigest.isEmpty,
+       let exeData = try? Data(contentsOf: executable),
+       SHA256.hash(data: exeData).map({ String(format: "%02x", $0) }).joined() == macDigest {
+        return true
+    }
+    guard !macTeamID.isEmpty else { return false }
+    var code: SecCode?
+    let attrs = [kSecGuestAttributePid: pid] as CFDictionary
+    guard SecCodeCopyGuestWithAttributes(nil, attrs, [], &code) == errSecSuccess,
+          let guest = code else { return false }
+    var requirement: SecRequirement?
+    let reqString = "anchor apple generic and identifier \"com.r53ajans.r53watch.match.mac\" and certificate leaf[subject.OU] = \"\(macTeamID)\"" as CFString
+    guard SecRequirementCreateWithString(reqString, [], &requirement) == errSecSuccess,
+          let req = requirement else { return false }
+    return SecCodeCheckValidity(guest, [], req) == errSecSuccess
+}
 
 func deny(_ message:String) -> Never {
     let result:[String:Any]=["hookSpecificOutput":["hookEventName":"PermissionRequest",
@@ -48,8 +68,7 @@ func publish(_ data:Data) throws -> UInt8? {
     guard getsockopt(fd,0,LOCAL_PEERPID,&pid,&len)==0, pid>1,
           proc_pidpath(pid,&buffer,4096)>0 else { return nil }
     let executable = URL(fileURLWithPath:String(cString:buffer))
-    guard executable.lastPathComponent == "R53Doti",
-          SHA256.hash(data:try Data(contentsOf:executable)).map({String(format:"%02x",$0)}).joined() == macDigest else { return nil }
+    guard verifyPeer(pid, executable) else { return nil }
     guard data.withUnsafeBytes({ Darwin.write(fd,$0.baseAddress,$0.count) }) == data.count else{return nil}
     // Stream sockets may return partial frames. Never restart the time budget.
     let end=ProcessInfo.processInfo.systemUptime+25
