@@ -38,8 +38,8 @@ struct LocalLink {
         sec_protocol_options_append_tls_ciphersuite(options, tls_ciphersuite_t(rawValue: 0x00A8)!)
         let tcp=NWProtocolTCP.Options()
         tcp.enableKeepalive=true
-        tcp.keepaliveIdle=20
-        tcp.keepaliveInterval=5
+        tcp.keepaliveIdle=10
+        tcp.keepaliveInterval=3
         tcp.keepaliveCount=3
         let params = NWParameters(tls: tls, tcp: tcp)
         params.includePeerToPeer = false

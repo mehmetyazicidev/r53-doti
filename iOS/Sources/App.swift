@@ -170,6 +170,7 @@ import UserNotifications
         }
     }
     init() {
+        canRefresh = transport.hasSavedDevice
         notices.projectForward={ [weak self] n in
             guard let self else{return}
             guard self.ready,self.notices.onceReady,self.trial==nil else{self.notices.projectStatus(n,70);return}
@@ -239,6 +240,7 @@ import UserNotifications
                 if ready {self.verifyOnce()} else {self.probe=nil}
                 self.status = detail
                 self.candidateName = self.transport.candidateName
+                self.canRefresh = self.transport.hasSavedDevice && self.candidateName == nil
                 if !ready { if let r=self.notices.pending {self.notices.complete(r)}; self.stopTrial("Bağlantı kesildi"); self.current = UUID(); self.delivery = "Saat bağlantısı bekleniyor." }
             }
         }
@@ -271,6 +273,9 @@ import UserNotifications
         if active {
             Task { await refreshAlerts() }
             transport.checkSelectionReturn()
+            if !ready && transport.hasSavedDevice && candidateName == nil {
+                transport.refreshStatus()
+            }
             notices.resume()
         } else { current = UUID() }
     }
@@ -356,16 +361,17 @@ private struct StatusPill: View {
 
 struct BridgeScreen: View {
     @ObservedObject var model: BridgeModel
+    @ObservedObject var notices: Notices
 
     private var watchReady: Bool {
-        model.notices.onceReady || model.delivery.contains("hazır") || model.delivery == "Saat aldı"
+        notices.onceReady || model.delivery.contains("hazır") || model.delivery == "Saat aldı"
     }
     private var macConnected: Bool {
-        model.notices.status.contains("Mac bağlı")
+        notices.status.contains("Mac bağlı")
     }
     private var heroColor: Color {
         if macConnected && watchReady { return DotiPalette.mint }
-        if macConnected || model.notices.active { return DotiPalette.amber }
+        if macConnected || notices.active { return DotiPalette.amber }
         return DotiPalette.ice
     }
     private var versionLabel: String {
@@ -415,7 +421,7 @@ struct BridgeScreen: View {
 
                     // Compact live chain status bar
                     HStack(spacing: 8) {
-                        StatusPill(title: "Mac", color: macConnected ? DotiPalette.mint : (model.notices.active ? DotiPalette.amber : .gray))
+                        StatusPill(title: "Mac", color: macConnected ? DotiPalette.mint : (notices.active ? DotiPalette.amber : .gray))
                         StatusPill(title: "iPhone", color: DotiPalette.mint)
                         StatusPill(title: "Saat", color: watchReady ? DotiPalette.mint : DotiPalette.amber)
                         Spacer()
@@ -539,7 +545,7 @@ struct BridgeScreen: View {
                     .overlay(RoundedRectangle(cornerRadius: 24).stroke(DotiPalette.border, lineWidth: 1))
 
                     // Mac / Codex / Antigravity card
-                    NoticePanel(model: model.notices)
+                    NoticePanel(model: notices)
 
                     // Footer
                     HStack {
@@ -580,7 +586,7 @@ struct BridgeScreen: View {
     func scene(_ scene: UIScene, willConnectTo session: UISceneSession, options connectionOptions: UIScene.ConnectionOptions) {
         guard let windowScene = scene as? UIWindowScene, let model else { return }
         let window = UIWindow(windowScene: windowScene)
-        window.rootViewController = UIHostingController(rootView: BridgeScreen(model: model))
+        window.rootViewController = UIHostingController(rootView: BridgeScreen(model: model, notices: model.notices))
         self.window = window
         window.makeKeyAndVisible()
         // A terminated process has no outstanding device-selector request; the existing

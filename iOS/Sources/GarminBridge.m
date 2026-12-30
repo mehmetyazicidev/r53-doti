@@ -3,6 +3,7 @@
 static NSString * const Scheme = @"r53watch-match";
 static NSString * const AppID = @"b77f888b-2f8e-4178-9b0f-3e1f603d6902";
 static NSString * const StoreID = @"5fa8ad06-7915-4eaa-b8bb-59acaabf579c";
+static NSString * const SavedDeviceKey = @"r53.doti.savedDevice";
 @interface GarminBridge () <IQDeviceEventDelegate, IQAppMessageDelegate, IQUIOverrideDelegate>
 @property(nonatomic,strong) IQDevice *device;
 @property(nonatomic,strong) IQApp *app;
@@ -13,7 +14,49 @@ static NSString * const StoreID = @"5fa8ad06-7915-4eaa-b8bb-59acaabf579c";
 @property(nonatomic) BOOL ready;
 @end
 @implementation GarminBridge
-- (void)initializeSDK { [[ConnectIQ sharedInstance] initializeWithUrlScheme:Scheme uiOverrideDelegate:self]; }
+- (BOOL)hasSavedDevice {
+    return self.device != nil;
+}
+- (void)saveDevice:(IQDevice *)device {
+    if (!device.uuid) return;
+    NSMutableDictionary *info = [NSMutableDictionary dictionary];
+    info[@"uuid"] = device.uuid.UUIDString;
+    if (device.modelName.length) info[@"modelName"] = device.modelName;
+    if (device.friendlyName.length) info[@"friendlyName"] = device.friendlyName;
+    if (device.partNumber.length) info[@"partNumber"] = device.partNumber;
+    [[NSUserDefaults standardUserDefaults] setObject:info forKey:SavedDeviceKey];
+}
+- (nullable IQDevice *)loadSavedDevice {
+    NSDictionary *info = [[NSUserDefaults standardUserDefaults] dictionaryForKey:SavedDeviceKey];
+    NSString *uuidString = info[@"uuid"];
+    if (![uuidString isKindOfClass:NSString.class]) return nil;
+    NSUUID *uuid = [[NSUUID alloc] initWithUUIDString:uuidString];
+    if (!uuid) return nil;
+    NSString *model = [info[@"modelName"] isKindOfClass:NSString.class] ? info[@"modelName"] : @"Garmin";
+    NSString *friendly = [info[@"friendlyName"] isKindOfClass:NSString.class] ? info[@"friendlyName"] : model;
+    NSString *part = [info[@"partNumber"] isKindOfClass:NSString.class] ? info[@"partNumber"] : nil;
+    if (part.length) {
+        return [IQDevice deviceWithId:uuid modelName:model friendlyName:friendly partNumber:part];
+    }
+    return [IQDevice deviceWithId:uuid modelName:model friendlyName:friendly];
+}
+- (void)attachDevice:(IQDevice *)device detail:(NSString *)detail {
+    self.device = device;
+    NSUUID *uuid = [[NSUUID alloc] initWithUUIDString:AppID];
+    self.app = [IQApp appWithUUID:uuid storeUuid:[[NSUUID alloc] initWithUUIDString:StoreID] device:self.device];
+    [self report:NO detail:detail];
+    [[ConnectIQ sharedInstance] registerForDeviceEvents:self.device delegate:self];
+    if ([[ConnectIQ sharedInstance] getDeviceStatus:self.device] == IQDeviceStatus_Connected) {
+        [self deviceCharacteristicsDiscovered:self.device];
+    }
+}
+- (void)initializeSDK {
+    [[ConnectIQ sharedInstance] initializeWithUrlScheme:Scheme uiOverrideDelegate:self];
+    IQDevice *saved = [self loadSavedDevice];
+    if (saved) {
+        [self attachDevice:saved detail:@"Kayıtlı saat bağlanıyor…"];
+    }
+}
 - (void)report:(BOOL)ready detail:(NSString *)detail { self.ready=ready; if(self.onStatus) self.onStatus(ready,detail); }
 - (void)selectDevice {
     self.generation++; self.selecting=YES; self.candidate=nil;
@@ -70,11 +113,8 @@ static NSString * const StoreID = @"5fa8ad06-7915-4eaa-b8bb-59acaabf579c";
     IQDevice *device=self.candidate;
     self.candidate=nil;
     if(!accept) { [self report:NO detail:@"Saat seçimi iptal edildi."]; return; }
-    self.device=device;
-    NSUUID *uuid=[[NSUUID alloc] initWithUUIDString:AppID];
-    self.app=[IQApp appWithUUID:uuid storeUuid:[[NSUUID alloc] initWithUUIDString:StoreID] device:self.device];
-    [self report:NO detail:@"Saat seçildi. Bluetooth hazırlığı bekleniyor."];
-    [[ConnectIQ sharedInstance] registerForDeviceEvents:self.device delegate:self];
+    [self saveDevice:device];
+    [self attachDevice:device detail:@"Saat seçildi. Bluetooth hazırlığı bekleniyor."];
 }
 - (BOOL)matches:(IQDevice *)d { return self.device && [d.uuid isEqual:self.device.uuid]; }
 - (void)deviceStatusChanged:(IQDevice *)device status:(IQDeviceStatus)status {

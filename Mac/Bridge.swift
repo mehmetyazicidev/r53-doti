@@ -108,7 +108,7 @@ final class Bridge {
             }
         }
         l.newConnectionHandler={ [weak self,weak l] c in
-            guard let self,let l,self.listener===l,self.peer==nil,self.pending.count<4 else{c.cancel();return}
+            guard let self,let l,self.listener===l,self.pending.count<4 else{c.cancel();return}
             self.accept(c,link)
         }
         l.start(queue:.main)
@@ -123,13 +123,23 @@ final class Bridge {
             guard let self,let c else{return}
             switch next{
             case .ready:
-                guard self.pending.removeValue(forKey:key) != nil,self.peer==nil,LocalLink.paired(c) else{c.cancel();return}
+                guard self.pending.removeValue(forKey:key) != nil,LocalLink.paired(c) else{c.cancel();return}
                 if self.saved==nil && !link.remember() {
                     c.cancel();self.close();self.state("Anahtar Zinciri kaydı başarısız",nil);return
                 }
+                // Replace a stale half-open socket when the already-paired iPhone reconnects
+                // after lock screen suspension (only if no decision is actively in flight).
+                if let old=self.peer {
+                    guard self.current==nil,self.project==nil else {c.cancel();return}
+                    self.peer=nil
+                    old.cancel()
+                    self.ready=false
+                    self.projectReady=false
+                }
                 self.saved=link
                 self.peer=c
-                self.listener?.cancel();self.listener=nil
+                // Keep the PSK-authenticated listener active so a returning iPhone
+                // can reconnect immediately after lock screen suspension.
                 for other in self.pending.values {other.cancel()}
                 self.pending.removeAll()
                 self.state("iPhone bağlı · Garmin bekleniyor",nil)

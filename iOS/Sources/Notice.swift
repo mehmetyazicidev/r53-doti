@@ -86,9 +86,15 @@ import AVFoundation
     private var paused=false
     private var generation=UUID()
     private var nextDiscovery=false
+    private var waitingCount=0
     private var candidate:LocalLink?
     func resume(){
-        guard !paused,connection==nil,!scanning else{return}
+        guard !paused,!scanning else{return}
+        if connection != nil {
+            // If returning from lock/background with an un-greeted stalled connection,
+            // restart cleanly instead of leaving the UI stuck.
+            guard !greeted else { return }
+        }
         do {
             guard let link=try LocalLink.load() else {remembered=false;return}
             remembered=true
@@ -104,6 +110,7 @@ import AVFoundation
     }
     func stop(_ message:String="Mac bağlantısı duraklatıldı"){
         paused=true
+        waitingCount=0
         reset(message)
     }
     private func lost(){
@@ -111,7 +118,7 @@ import AVFoundation
         guard remembered,!paused else{return}
         status="Kayıtlı Mac aranıyor…"
         let id=generation
-        DispatchQueue.main.asyncAfter(deadline:.now()+3){[weak self] in
+        DispatchQueue.main.asyncAfter(deadline:.now()+2){[weak self] in
             guard let self,self.generation==id else{return}
             self.resume()
         }
@@ -150,16 +157,23 @@ import AVFoundation
                 switch state {
                 case .ready:
                     guard LocalLink.paired(c) else { self.stop("Eşleştirme doğrulanamadı."); return }
+                    self.waitingCount=0
                     self.receive(c)
                 case .waiting where self.greeted: self.lost()
-                case .waiting: self.status = "Aynı Wi-Fi ağını ve yerel ağ iznini kontrol et."
+                case .waiting:
+                    self.waitingCount+=1
+                    if self.waitingCount>=2 {
+                        self.status = "Aynı Wi-Fi ağını ve yerel ağ iznini kontrol et."
+                    } else {
+                        self.status = self.remembered ? "Kayıtlı Mac aranıyor…" : "Mac’e bağlanılıyor…"
+                    }
                 case .failed, .cancelled: self.lost()
                 default: break
                 }
             }
         }
         c.start(queue:.main)
-        DispatchQueue.main.asyncAfter(deadline:.now()+(remembered ? 8:20)) { [weak self, weak c] in
+        DispatchQueue.main.asyncAfter(deadline:.now()+(remembered ? 5:20)) { [weak self, weak c] in
             guard let self, let c, self.connection === c, !self.greeted else { return }
             self.lost()
         }
@@ -181,6 +195,7 @@ import AVFoundation
                         self.remembered=true
                     }
                     self.nextDiscovery=false
+                    self.waitingCount=0
                     self.greeted = true
                     self.reportGarmin()
                     self.status = "Mac bağlı · R53 Doti"

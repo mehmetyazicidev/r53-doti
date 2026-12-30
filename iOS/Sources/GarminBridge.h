@@ -4,6 +4,7 @@ NS_ASSUME_NONNULL_BEGIN
 @property (nonatomic, copy, nullable) void (^onStatus)(BOOL ready, NSString *detail);
 @property (nonatomic, copy, nullable) void (^onMessage)(NSDictionary *packet);
 @property (nonatomic, readonly, nullable) NSString *candidateName;
+@property (nonatomic, readonly) BOOL hasSavedDevice;
 - (void)confirmCandidate:(BOOL)accept;
 - (void)checkSelectionReturn;
 - (void)refreshStatus;
