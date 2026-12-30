@@ -14,7 +14,7 @@ Local, privacy-first **one-shot approval bridge** between your Mac, phone (iOS /
 
 | Platform | Status | Link |
 |---|---|---|
-| **macOS (Developer ID Signed)** | ✅ Live (`v1.0.1` Build `50` · Wi-Fi + BLE Background) | [GitHub Releases](https://github.com/mehmetyazicidev/r53-doti/releases/tag/v1.0.1-build50) |
+| **macOS (Notarized & Stapled)** | ✅ Live (`v1.0.1` Build `50` · Wi-Fi + BLE Background) | [GitHub Releases](https://github.com/mehmetyazicidev/r53-doti/releases/tag/v1.0.1-build50) |
 | **iOS (TestFlight Public Beta)** | ✅ Uploaded (`v1.0.1` Build `36` · Wi-Fi + BLE Background) | [Join TestFlight](https://testflight.apple.com/join/ZkB2v2Yy) |
 | **Garmin Connect IQ Store** | ✅ Live (`v1.0.9` Public) | [Connect IQ Listing](https://apps.garmin.com/apps/5fa8ad06-7915-4eaa-b8bb-59acaabf579c) |
 | **Android (Google Play)** | 🚧 Phase 2 (`v1.1.0`, Kotlin/Compose) | Coming soon |
