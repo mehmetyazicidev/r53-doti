@@ -367,7 +367,7 @@ struct BridgeScreen: View {
         notices.onceReady || model.delivery.contains("hazır") || model.delivery == "Saat aldı"
     }
     private var macConnected: Bool {
-        notices.status.contains("Mac bağlı")
+        notices.status.contains("Mac bağlı") || notices.bleConnected
     }
     private var heroColor: Color {
         if macConnected && watchReady { return DotiPalette.mint }

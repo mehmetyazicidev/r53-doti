@@ -18,30 +18,44 @@ import AVFoundation
     }
     var projectForward:((ProjectNotice)->Void)?
     private var projects = ProjectInbox()
+    private var projectBLENonce: Data?
     var project: ProjectNotice? { projects.current }
     func projectStatus(_ notice:ProjectNotice,_ status:UInt8) {
-        guard greeted,let c=connection,project?.token==notice.token,notice.valid else{return}
+        guard project?.token==notice.token,notice.valid else{return}
         let frame=Data(notice.token.utf8)+Data([status])
         guard notice.matches(frame,status:status) else{return}
-        if [78,65,70].contains(status) { projects.finish(notice.token) }
-        c.send(content:frame,completion:.contentProcessed{[weak c] error in if error != nil {c?.cancel()}})
+        let bleNonce=projectBLENonce
+        if [78,65,70].contains(status) {
+            projects.finish(notice.token)
+            projectBLENonce=nil
+        }
+        if greeted,let c=connection {
+            c.send(content:frame,completion:.contentProcessed{[weak c] error in if error != nil {c?.cancel()}})
+        }
+        if let bleNonce,ble?.ready==true {
+            ble?.sendStatus(nonce:bleNonce,status:status)
+        }
+    }
+    private func handleIncomingProject(_ payload:Data, bleNonce:Data?=nil) {
+        guard self.pending == nil, let n = self.projects.receive(payload) else { return }
+        self.projectBLENonce = bleNonce
+        self.shownCode = n.token
+        self.last=n.text.project+" · "+n.text.summary+" · "+n.code.prefix(6)
+        self.projectStatus(n,80)
+        self.projectForward?(n)
+        DispatchQueue.main.asyncAfter(deadline:.now()+Double(max(0,n.expires-Int(Date().timeIntervalSince1970)))){[weak self] in
+            guard let self,self.shownCode==n.token else{return}
+            self.projects.finish(n.token)
+            self.projectBLENonce=nil
+            self.last="";self.shownCode=nil
+        }
     }
     private func receiveProject(_ c:NWConnection,_ header:Data) {
         c.receive(minimumIncompleteLength:264,maximumLength:264){[weak self,weak c] bytes,_,done,error in
             DispatchQueue.main.async{
                 guard let self,let c,c===self.connection else{return}
                 guard !done,error==nil,let bytes,bytes.count==264 else{self.lost();return}
-                if self.pending == nil, let n = self.projects.receive(header + bytes) {
-                    self.shownCode = n.token
-                    self.last=n.text.project+" · "+n.text.summary+" · "+n.code.prefix(6)
-                    self.projectStatus(n,80)
-                    self.projectForward?(n)
-                    DispatchQueue.main.asyncAfter(deadline:.now()+Double(max(0,n.expires-Int(Date().timeIntervalSince1970)))){[weak self] in
-                        guard let self,self.shownCode==n.token else{return}
-                        self.projects.finish(n.token)
-                        self.last="";self.shownCode=nil
-                    }
-                }
+                self.handleIncomingProject(header + bytes, bleNonce: nil)
                 self.receive(c)
             }
         }
@@ -59,9 +73,50 @@ import AVFoundation
         onceReady=value;reportGarmin()
     }
     // Reserved zero ID cannot match a live decision.
+    private var garminStateByte: UInt8 { garminReady ? (onceReady ? 84 : 71) : 76 }
     private func reportGarmin(){
-        guard greeted,let c=connection else{return}
-        c.send(content:Data((Request.empty+(garminReady ? (onceReady ? "T":"G"):"L")).utf8),completion:.contentProcessed{[weak c] error in if error != nil{c?.cancel()}})
+        let byte=garminStateByte
+        if greeted,let c=connection {
+            c.send(content:Data((Request.empty+(garminReady ? (onceReady ? "T":"G"):"L")).utf8),completion:.contentProcessed{[weak c] error in if error != nil{c?.cancel()}})
+        }
+        if ble?.ready==true {
+            ble?.sendReady(byte)
+        }
+    }
+    private var ble: BLECentral?
+    private var bleSecret: Data?
+    @Published private(set) var bleConnected = false
+    private func ensureBLE(_ secret: Data) {
+        if bleSecret == secret, ble != nil { return }
+        stopBLE()
+        guard let wire = BLEWire(secret: secret) else { return }
+        let central = BLECentral(wire: wire)
+        central.onConnectionChanged = { [weak self] connected in
+            DispatchQueue.main.async {
+                guard let self else { return }
+                self.bleConnected = connected
+                if connected {
+                    self.ble?.sendReady(self.garminStateByte)
+                    if !self.greeted { self.status = "Mac bağlı (BLE) · R53 Doti" }
+                } else if !self.greeted {
+                    self.status = self.paused ? "Mac bağlantısı duraklatıldı" : "Kayıtlı Mac aranıyor…"
+                }
+            }
+        }
+        central.onProjectFrame = { [weak self] payload, nonce in
+            DispatchQueue.main.async {
+                self?.handleIncomingProject(payload, bleNonce: nonce)
+            }
+        }
+        bleSecret = secret
+        ble = central
+        central.start()
+    }
+    private func stopBLE() {
+        ble?.stop()
+        ble = nil
+        bleSecret = nil
+        bleConnected = false
     }
     private var inbox = Inbox()
     @Published var status = "Mac bağlantısı kapalı"
@@ -98,6 +153,7 @@ import AVFoundation
         do {
             guard let link=try LocalLink.load() else {remembered=false;return}
             remembered=true
+            ensureBLE(link.secret)
             dial(link,discover:nextDiscovery)
             nextDiscovery.toggle()
         } catch {status="Anahtar Zinciri için telefonun kilidini aç."}
@@ -111,12 +167,13 @@ import AVFoundation
     func stop(_ message:String="Mac bağlantısı duraklatıldı"){
         paused=true
         waitingCount=0
+        stopBLE()
         reset(message)
     }
     private func lost(){
-        reset("Mac bağlantısı kesildi")
+        reset(bleConnected ? "Mac bağlı (BLE) · R53 Doti" : "Mac bağlantısı kesildi")
         guard remembered,!paused else{return}
-        status="Kayıtlı Mac aranıyor…"
+        if !bleConnected { status="Kayıtlı Mac aranıyor…" }
         let id=generation
         DispatchQueue.main.asyncAfter(deadline:.now()+2){[weak self] in
             guard let self,self.generation==id else{return}
@@ -124,18 +181,20 @@ import AVFoundation
         }
     }
     private func reset(_ message:String){
-        if let project { projects.finish(project.token) }
+        if let project, projectBLENonce == nil { projects.finish(project.token) }
         generation=UUID()
         candidate=nil
         pending=nil
         let previous = connection
         connection = nil
         previous?.cancel()
-        active = false
+        active = bleConnected
         greeted = false
         status = message
-        last = ""
-        shownCode = nil
+        if projectBLENonce == nil {
+            last = ""
+            shownCode = nil
+        }
     }
 
     func pair(_ code: String) {
@@ -193,6 +252,9 @@ import AVFoundation
                             self.stop("Kayıt başarısız. Mac eşleşmesini unut ve yeniden tara.");return
                         }
                         self.remembered=true
+                        self.ensureBLE(link.secret)
+                    } else if let link=self.candidate {
+                        self.ensureBLE(link.secret)
                     }
                     self.nextDiscovery=false
                     self.waitingCount=0

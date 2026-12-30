@@ -17,29 +17,103 @@ final class Bridge {
     var code:String? {current?.1.ticket.code}
     private var uptime:Double {ProcessInfo.processInfo.systemUptime}
     private var project:(ProjectNotice,HookClient)?
+    private var projectViaBLE=false
     private(set) var projectReady=false
+    private var ble:BLEPeripheral?
+    private var bleSecret:Data?
+    private var bleReady=false
+    private var bleProjectReady=false
     private var watchConfirmed=false
     var projectState:(String)->Void={_ in}
     var busy:Bool {project != nil}
     private var seenProjects=[String:Int]()
+    private func effectiveProjectReady()->Bool {
+        (peer != nil && projectReady) || (bleReady && bleProjectReady)
+    }
+    private func publishState(){
+        if peer != nil {
+            state(ready ? "iPhone bağlı · Garmin hazır":"iPhone bağlı · Garmin bekleniyor",nil)
+        } else if bleReady {
+            state(bleProjectReady ? "iPhone bağlı (BLE) · Garmin hazır":"iPhone bağlı (BLE) · Garmin bekleniyor",nil)
+        } else if listener != nil, let saved {
+            _ = saved
+            state("Kayıtlı iPhone bekleniyor",nil)
+        }
+    }
+    private func ensureBLE(_ secret:Data){
+        if bleSecret == secret, ble != nil { return }
+        ble?.stop()
+        ble=nil
+        bleSecret=nil
+        bleReady=false
+        bleProjectReady=false
+        guard let wire=BLEWire(secret:secret) else { return }
+        let p=BLEPeripheral(wire:wire)
+        p.onConnectionChanged={ [weak self] connected in
+            guard let self else { return }
+            self.bleReady=connected
+            if !connected {
+                self.bleProjectReady=false
+                if self.projectViaBLE { self.project?.1.finish() }
+            }
+            self.publishState()
+        }
+        p.onReadyState={ [weak self] st in
+            guard let self else { return }
+            self.bleProjectReady = (st == 84)
+            if !self.bleProjectReady && self.projectViaBLE && !self.projectReady {
+                self.project?.1.finish()
+            }
+            self.publishState()
+        }
+        p.onStatus={ [weak self] token,st in
+            guard let self else { return }
+            _ = self.projectReply(Data(token.utf8)+Data([st]))
+        }
+        p.onUnavailable={ [weak self] token in
+            guard let self, self.projectViaBLE, self.project?.0.token == token else { return }
+            self.project?.1.finish()
+        }
+        bleSecret=secret
+        ble=p
+        p.start()
+    }
+    private func stopBLE(){
+        ble?.stop()
+        ble=nil
+        bleSecret=nil
+        bleReady=false
+        bleProjectReady=false
+    }
     func route(_ bytes:Data,_ client:HookClient) {
         guard let n=ProjectNotice(bytes) else{client.finish();return}
         let title=n.text.project+" · "+n.text.summary+" · "+n.code.prefix(6)
         seenProjects=seenProjects.filter{$0.value>Int(Date().timeIntervalSince1970)}
-        guard ready,projectReady,peer != nil,current==nil,project==nil,
+        let useWifi = (peer != nil && projectReady)
+        let useBLE = (!useWifi && bleReady && bleProjectReady)
+        guard (useWifi || useBLE),current==nil,project==nil,
               seenProjects.count<64,seenProjects[n.token]==nil else {
             projectState(title+" · Saat onayı alınamadı");client.finish();return
         }
         seenProjects[n.token]=n.expires
         watchConfirmed=false
+        projectViaBLE=useBLE
         project=(n,client)
         let previous=client.closed
         client.closed={ [weak self] in
             previous?()
-            if self?.project?.0.token==n.token {self?.project=nil;self?.projectState(title+" · Saat onayı alınamadı")}
+            if self?.project?.0.token==n.token {self?.project=nil;self?.projectViaBLE=false;self?.projectState(title+" · Saat onayı alınamadı")}
         }
-        projectState(title+" · iPhone’a gönderiliyor")
-        write(bytes)
+        if useWifi {
+            projectState(title+" · iPhone’a gönderiliyor (Wi-Fi)")
+            write(bytes)
+        } else {
+            projectState(title+" · iPhone’a gönderiliyor (BLE)")
+            guard let ble, ble.send(raw:bytes,token:n.token,expires:n.expires) else {
+                project=nil;projectViaBLE=false
+                projectState(title+" · Saat onayı alınamadı");client.finish();return
+            }
+        }
         DispatchQueue.main.asyncAfter(deadline:.now()+Double(n.expires-Int(Date().timeIntervalSince1970))){[weak self] in
             if self?.project?.0.token==n.token {client.finish()}
         }
@@ -65,6 +139,7 @@ final class Bridge {
     private var listeningIP:String?
     private var retryAt:Double=0
     func forget(){
+        stopBLE()
         close()
         guard LocalLink.forget() else {state("Anahtar Zinciri kaydı silinemedi",nil);return}
         saved=nil
@@ -77,9 +152,10 @@ final class Bridge {
         do {try connect()} catch {state("Yerel ağ veya Anahtar Zinciri bekleniyor",nil)}
     }
     func connect()throws {
-        close()
+        close(keepBLE:true)
         enabled=true
         saved=try LocalLink.load()
+        if let saved { ensureBLE(saved.secret) }
         guard let ip=NetworkAddress.primary() else{throw GuardError.invalid}
         listeningIP=ip
         let link:LocalLink
@@ -138,6 +214,7 @@ final class Bridge {
                 }
                 self.saved=link
                 self.peer=c
+                self.ensureBLE(link.secret)
                 // Keep the PSK-authenticated listener active so a returning iPhone
                 // can reconnect immediately after lock screen suspension.
                 for other in self.pending.values {other.cancel()}
@@ -189,18 +266,29 @@ final class Bridge {
     }
     func finish(){current=nil;offered.removeAll()}
     private func lost(){
-        close()
+        close(keepBLE:true)
         enabled=true
         retryAt=uptime+3
-        state("Yeniden bağlanılıyor",nil)
+        if bleReady {
+            publishState()
+        } else {
+            state("Yeniden bağlanılıyor",nil)
+        }
     }
-    func close(){
+    func close(keepBLE:Bool=false){
         enabled=false
-        project?.1.finish();projectReady=false
+        if !keepBLE { stopBLE() }
+        if !projectViaBLE || !keepBLE { project?.1.finish() }
+        projectReady=false
         ready=false;current=nil
         let c=peer;peer=nil;c?.cancel()
         listener?.cancel();listener=nil
         for c in pending.values {c.cancel()}
-        pending.removeAll();state("Bağlantı kapalı",nil)
+        pending.removeAll()
+        if keepBLE && bleReady {
+            publishState()
+        } else {
+            state("Bağlantı kapalı",nil)
+        }
     }
 }

@@ -34,7 +34,7 @@ plugin_ver="${short_ver}-build.${build_num}"
 swiftc -O -swift-version 5 \
   -D DOTI_LIVE_REVIEWED -D DOTI_LIVE_WATCH_REVIEWED \
   -module-cache-path "${TMPDIR:-/tmp}/r53-release-cache" \
-  Mac/*.swift Projects/Projects.swift iOS/Sources/{LocalLink,Protocol}.swift \
+  Mac/*.swift Projects/Projects.swift iOS/Sources/{LocalLink,Protocol,BLEWire}.swift \
   -o "$app/Contents/MacOS/R53Doti"
 
 # Determine Team ID when Developer ID signing is enabled so bundled hooks can

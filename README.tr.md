@@ -14,8 +14,8 @@ Garmin fēnix 8 (ve uyumlu Connect IQ saatleri) üzerinden geliştirme araçlar�
 
 | Platform | Durum | Bağlantı |
 |---|---|---|
-| **macOS (Developer ID İmzalı)** | ✅ Yayında (`v1.0.1` Build `49` · Tek Tık + Kaynak Etiketi) | [GitHub Releases](https://github.com/mehmetyazicidev/r53-doti/releases/tag/v1.0.1-build49) |
-| **iOS (TestFlight Public Beta)** | ✅ Yüklendi (`v1.0.1` Build `35` · İşleniyor) | [TestFlight’a Katıl](https://testflight.apple.com/join/ZkB2v2Yy) |
+| **macOS (Developer ID İmzalı)** | ✅ Yayında (`v1.0.1` Build `50` · Wi-Fi + BLE Arka Plan) | [GitHub Releases](https://github.com/mehmetyazicidev/r53-doti/releases/tag/v1.0.1-build50) |
+| **iOS (TestFlight Public Beta)** | ✅ Yüklendi (`v1.0.1` Build `36` · Wi-Fi + BLE Arka Plan) | [TestFlight’a Katıl](https://testflight.apple.com/join/ZkB2v2Yy) |
 | **Garmin Connect IQ Store** | ✅ Yayında (`v1.0.9` Public) | [Connect IQ Mağazası](https://apps.garmin.com/apps/5fa8ad06-7915-4eaa-b8bb-59acaabf579c) |
 | **Android (Google Play)** | 🚧 Faz 2 (`v1.1.0`, Kotlin/Compose) | Yakında |
 
